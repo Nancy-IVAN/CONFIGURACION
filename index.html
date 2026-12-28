@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imbera TI • Portal de Onboarding & Carta Comodato</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+    }
+    .welcome-grid {
+      background-image:
+        radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.18), transparent 24rem),
+        radial-gradient(circle at 8% 88%, rgba(37, 99, 235, 0.10), transparent 22rem);
+    }
+    .soft-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .soft-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+      border-color: #93c5fd;
+    }
+    .manual-hero {
+      background:
+        radial-gradient(circle at 92% 20%, rgba(56, 189, 248, 0.22), transparent 18rem),
+        linear-gradient(135deg, #172554 0%, #1d4ed8 72%, #0891b2 100%);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-area {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: letter;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="glass-header sticky top-0 z-30 border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-cyan-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          IT
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-sm sm:text-base">Imbera <span class="text-blue-700"></span></div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Onboarding de Equipos & Carta Comodato</div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-md hidden md:block">
+        <div class="relative">
+          <input
+            id="globalSearch"
+            type="text"
+            placeholder="Buscar..."
+            oninput="renderChecklist()"
+            class="w-full pl-9 pr-4 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick HP Lookup -->
+        <button
+          onclick="copyAndOpenHP()"
+          title="Copia el No. Serie actual y abre el portal de garantía HP"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
+        >
+          <span>Garantía HP</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </button>
+
+        <!-- Self-service toggle -->
+        <button
+          id="selfServiceBtn"
+          onclick="toggleSelfService()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white hover:bg-slate-100 transition"
+        >
+          <span id="selfServiceLabel">Modo Técnico</span>
+        </button>
+
+        <!-- Progress Pill -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="relative w-8 h-8">
+            <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#e2e8f0" stroke-width="3.5"></circle>
+              <circle id="progressRing" cx="18" cy="18" r="15" fill="none" stroke="#1d4ed8" stroke-width="3.5"
+                stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
+            </svg>
+            <span id="progressText" class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-slate-700">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100 overflow-x-auto">
+      <button onclick="switchTab('welcome')" id="tab-welcome" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Inicio
+      </button>
+      <button onclick="switchTab('manuals')" id="tab-manuals" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-blue-700 text-blue-700 whitespace-nowrap">
+        Manuales & Checklist (9)
+      </button>
+      <button onclick="switchTab('comodato')" id="tab-comodato" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Garantía HP & Carta.
+      </button>
+      <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Bitácora de Entregas (<span id="historyCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 no-print">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Copiado</span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- WELCOME SCREEN -->
+    <section id="view-welcome" class="welcome-grid overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm no-print">
+      <div class="grid lg:grid-cols-[1.18fr_0.82fr] min-h-[560px]">
+        <div class="relative p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+              Portal de Tecnología de Información
+            </div>
+            <h1 class="mt-7 max-w-xl text-4xl sm:text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-950">
+              Configura equipos con
+              <span class="text-blue-700">claridad y control.</span>
+            </h1>
+            <p class="mt-5 max-w-lg text-sm sm:text-base leading-7 text-slate-600">
+              Sigue el proceso de instalación, registra la entrega y prepara la carta comodato desde un único espacio.
+            </p>
+          </div>
+
+          <div class="mt-10">
+            <button onclick="switchTab('manuals')" class="group inline-flex items-center gap-3 rounded-2xl bg-slate-950 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 hover:bg-blue-700 transition">
+              Comenzar instalación
+              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 transition group-hover:translate-x-1">→</span>
+            </button>
+            <p class="mt-3 text-[11px] text-slate-400">9 pasos · Checklist interactivo · Progreso automático</p>
+          </div>
+        </div>
+
+        <div class="border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-50/70 p-5 sm:p-7 flex flex-col justify-center">
+          <div class="mb-4 flex items-end justify-between px-1">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Mi progreso</p>
+              <p class="mt-1 text-sm font-semibold text-slate-800"><span id="welcomeProgressText">0</span> de 9 pasos</p>
+            </div>
+            <div class="text-3xl font-extrabold text-blue-700"><span id="welcomeProgressPercent">0</span>%</div>
+          </div>
+
+          <div class="space-y-3">
+            <button onclick="switchTab('manuals')" class="soft-card w-full rounded-2xl border border-slate-200 bg-white p-4 text-left">
+              <div class="flex items-center gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white shadow-sm">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.5v11m5.5-5.5h-11"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.5 5.5h15v13h-15z"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-bold text-slate-900">Manuales y checklist</div>
+                  <div class="mt-1 text-xs text-slate-500">Configuración guiada paso a paso</div>
+                </div>
+                <span class="text-slate-300">→</span>
+              </div>
+            </button>
+
+            <button id="welcomeComodatoCard" onclick="switchTab('comodato')" class="soft-card w-full rounded-2xl border border-slate-200 bg-white p-4 text-left">
+              <div class="flex items-center gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 4H7a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 01-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-bold text-slate-900">Garantía y comodato</div>
+                  <div class="mt-1 text-xs text-slate-500">Documento de entrega y equipo</div>
+                </div>
+                <span class="text-slate-300">→</span>
+              </div>
+            </button>
+
+            <button id="welcomeHistoryCard" onclick="switchTab('history')" class="soft-card w-full rounded-2xl border border-slate-200 bg-white p-4 text-left">
+              <div class="flex items-center gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-bold text-slate-900">Bitácora de entregas</div>
+                  <div class="mt-1 text-xs text-slate-500"><span id="welcomeHistoryCount">0</span> registros disponibles</div>
+                </div>
+                <span class="text-slate-300">→</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MANUALS & CHECKLIST -->
+    <section id="view-manuals" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-12 manual-hero rounded-[24px] px-5 sm:px-7 py-6 text-white shadow-lg shadow-blue-950/10">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-blue-200">Proceso de instalación</p>
+            <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">Manuales y checklist</h1>
+            <p class="mt-2 max-w-xl text-sm text-blue-100">Completa cada etapa y conserva el progreso del equipo desde un solo lugar.</p>
+          </div>
+          <div class="w-full sm:w-64 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-blue-100">Avance general</span>
+              <span id="manualProgressText" class="text-lg font-extrabold">0%</span>
+            </div>
+            <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+              <div id="manualProgressBar" class="h-full rounded-full bg-cyan-300 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Sidebar Checklist -->
+      <aside class="lg:col-span-3 space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Checklist de Instalación</h2>
+              <p class="text-[11px] text-slate-500" id="completedCountLabel">0 de 9 pasos completados</p>
+            </div>
+            <button onclick="resetChecklist()" class="text-[11px] text-slate-400 hover:text-rose-600 transition">Reiniciar</button>
+          </div>
+          <div id="checklistContainer" class="p-2 space-y-1.5 max-h-[620px] overflow-y-auto">
+            <!-- JS renders items -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Viewer -->
+      <div class="lg:col-span-9 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Viewer Header -->
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="activeStepBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-100 text-blue-700">Paso 1 de 9</span>
+                <span id="activeCriticalBadge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700">Crítico</span>
+              </div>
+              <h1 id="activeTitle" class="text-lg sm:text-xl font-bold text-slate-900"></h1>
+              <p id="activeDesc" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Language Toggle (only visible for Aeritek) -->
+              <div id="langToggleWrap" class="hidden inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200">
+                <button onclick="setAeritekLang('es')" id="btn-lang-es" class="px-2.5 py-1 text-xs font-bold rounded-full bg-white text-blue-700 shadow-sm">ES</button>
+                <button onclick="setAeritekLang('en')" id="btn-lang-en" class="px-2.5 py-1 text-xs font-semibold rounded-full text-slate-500">EN</button>
+              </div>
+
+              <button id="markCompleteBtn" onclick="toggleCurrentComplete()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition">
+                Marcar completado
+              </button>
+            </div>
+          </div>
+
+          <!-- Embed Area -->
+          <div id="embedWrapper" class="relative bg-slate-900 aspect-[16/10] w-full">
+            <iframe
+              id="storylaneFrame"
+              src=""
+              class="w-full h-full border-0"
+              allowfullscreen
+              loading="lazy"
+              title="Manual interactivo Storylane"
+            ></iframe>
+
+            <!-- Placeholder for Step 9 -->
+            <div id="step9Placeholder" class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 to-blue-950 text-white p-8 flex flex-col items-center justify-center text-center">
+              <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold">Manual en preparación — Encriptación Aeritek</h3>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-2">
+                Aún no se ha vinculado el enlace de Storylane para este paso. Mientras tanto, verifica manualmente:
+              </p>
+              <ul class="text-left text-xs text-slate-200 mt-4 space-y-1.5 bg-white/5 border border-white/10 rounded-xl p-4 max-w-md w-full">
+                <li>• Confirmar que BitLocker / encriptación de disco esté activo en C:.</li>
+                <li>• Respaldar la clave de recuperación en la consola corporativa / AD.</li>
+                <li>• Validar estado 100% cifrado antes de entregar el equipo al usuario.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Footer Actions & Notes -->
+          <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <a id="openExternalLink" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline">
+                Abrir demo en nueva pestaña
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+              <div class="flex items-center gap-2">
+                <button onclick="prevStep()" class="px-3 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100">← Anterior</button>
+                <button onclick="nextStep()" class="px-3 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100">Siguiente →</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notas rápidas del técnico para este paso (se guardan automáticamente):</label>
+              <textarea
+                id="stepNote"
+                rows="2"
+                oninput="saveCurrentNote()"
+                placeholder="Ej. Se reinició equipo después de instalar Cortex..."
+                class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HP WARRANTY & CARTA COMODATO -->
+    <section id="view-comodato" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Form -->
+      <div class="lg:col-span-5 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Datos de Entrega & Garantía HP</h2>
+              <p class="text-xs text-slate-500">Completa los campos para actualizar la Carta Comodato en vivo.</p>
+            </div>
+            <button onclick="loadSampleData()" class="text-[11px] font-semibold text-blue-700 hover:underline">Cargar ejemplo</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Nombre de Usuario</label>
+              <input id="f_usuario" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Planta</label>
+              <input id="f_planta" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Departamento</label>
+              <input id="f_depto" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Fecha</label>
+              <input id="f_fecha" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Anexo</label>
+              <input id="f_anexo" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Marca</label>
+              <input id="f_marca" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Modelo</label>
+              <input id="f_modelo" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+
+            <!-- Serial + HP Button + Options -->
+            <div class="sm:col-span-2 bg-blue-50/70 border border-blue-100 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-semibold text-blue-900">No. Serie (para Garantía HP)</label>
+                <div class="relative inline-block text-left" id="hpOptionsWrap">
+                  <button type="button" onclick="toggleHPOptions()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-700 text-white text-[11px] font-semibold hover:bg-blue-800 transition shadow-sm">
+                    <span>Opciones</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                  </button>
+                  <div id="hpOptionsMenu" class="hidden absolute right-0 mt-1.5 w-60 rounded-xl bg-white border border-slate-200 shadow-lg z-40 py-1.5 text-[11.5px]">
+                    <button type="button" onclick="copyAndOpenHP('mx'); toggleHPOptions(false)" class="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-start gap-2 transition">
+                      <span class="font-bold text-blue-700">1.</span>
+                      <div>
+                        <div class="font-semibold text-slate-900">Consultar en HP MX ↗</div>
+                        <div class="text-[10px] text-slate-500">Copia la serie y abre el portal México</div>
+                      </div>
+                    </button>
+                    <button type="button" onclick="copyAndOpenHP('us'); toggleHPOptions(false)" class="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-start gap-2 transition">
+                      <span class="font-bold text-blue-700">2.</span>
+                      <div>
+                        <div class="font-semibold text-slate-900">Alternativa HP US-EN ↗</div>
+                        <div class="text-[10px] text-slate-500">Si falla el servidor regional de México</div>
+                      </div>
+                    </button>
+                    <div class="my-1 border-t border-slate-100"></div>
+                    <button type="button" onclick="markWarrantyPending(); toggleHPOptions(false)" class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-start gap-2 transition">
+                      <span class="font-bold text-amber-600">3.</span>
+                      <div>
+                        <div class="font-semibold text-amber-900">Marcar como pendiente</div>
+                        <div class="text-[10px] text-amber-700">Servicio HP no disponible</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <input id="f_serie" oninput="updateLetter()" type="text" placeholder="Ej. 5CG14385W7" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="f_etiqueta" oninput="updateLetter()" type="text" placeholder="Etiqueta (ej. EMPECPLTP43305XP)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                <input id="f_garantia" oninput="updateLetter()" type="text" placeholder="Garantía (ej. Activa / Pendiente)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+                <span>Si HP MX marca "Servicio no disponible", usa <strong>US-EN</strong> o <strong>Marcar pendiente</strong>.</span>
+                <a href="https://partsurfer.hp.com/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">PartSurfer ↗</a>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">F. Factura</label>
+              <input id="f_factura" oninput="updateLetter()" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Estatus</label>
+              <select id="f_estatus" onchange="updateLetter()" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/30 outline-none">
+                <option value="Arrendado">Opción 1: Arrendado</option>
+                <option value="OPERANDO">Opción 2: OPERANDO</option>
+                <option value="Activo">Opción 3: Activo</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Responsable de TI (Entrega)</label>
+              <input id="f_tecnico" oninput="updateLetter()" type="text" placeholder="Nombre del técnico de TI" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button onclick="handlePrintPDF()" class="flex-1 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+              Imprimir / Guardar PDF
+            </button>
+            <button onclick="saveToHistory()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+              Guardar en Bitácora
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Letter Preview -->
+      <div class="lg:col-span-7">
+        <div class="print-area bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 text-[11.5px] leading-snug text-slate-900">
+          <!-- Top Bar / Logo Header -->
+          <div class="flex flex-col items-center border-b-2 border-blue-700 pb-3 mb-4">
+            <div class="text-2xl font-extrabold italic tracking-tight text-blue-700">Imbera</div>
+            <div class="text-[9.5px] text-blue-600 font-medium tracking-wide">Refrigeración Comercial</div>
+          </div>
+
+          <!-- Metadata Fields (Exact order from Word) -->
+          <div class="grid grid-cols-12 gap-y-1.5 mb-4 text-[11.5px]">
+            <div class="col-span-4 font-bold">Nombre de Usuario:</div>
+            <div class="col-span-8 font-bold uppercase" id="p_usuario"></div>
+
+            <div class="col-span-4">Planta:</div>
+            <div class="col-span-8" id="p_planta"></div>
+
+            <div class="col-span-4">Departamento:</div>
+            <div class="col-span-8 font-bold uppercase" id="p_depto"></div>
+
+            <div class="col-span-4">Fecha:</div>
+            <div class="col-span-8" id="p_fecha"></div>
+
+            <div class="col-span-4">Asunto:</div>
+            <div class="col-span-8">Carta Comodato</div>
+          </div>
+
+          <p class="mb-3">
+            Por medio de la presente se entrega en comodato <strong class="uppercase" id="p_usuario_inline"></strong> lo siguiente:
+          </p>
+
+          <!-- Equipment Fields (Exact Word layout) -->
+          <div class="grid grid-cols-12 gap-y-1.5 mb-4 text-[11.5px]">
+            <div class="col-span-4 font-bold">Anexo:</div>
+            <div class="col-span-8 font-bold" id="p_anexo"></div>
+
+            <div class="col-span-4 font-bold">Marca:</div>
+            <div class="col-span-8" id="p_marca"></div>
+
+            <div class="col-span-4">Modelo:</div>
+            <div class="col-span-8" id="p_modelo"></div>
+
+            <div class="col-span-4 font-bold">No. Serie:</div>
+            <div class="col-span-4 font-mono font-semibold" id="p_serie"></div>
+            <div class="col-span-4 font-mono font-semibold text-right" id="p_etiqueta"></div>
+
+            <div class="col-span-4 font-bold">F. Factura:</div>
+            <div class="col-span-8 font-bold" id="p_factura"></div>
+
+            <div class="col-span-4 font-bold">Estatus:</div>
+            <div class="col-span-8" id="p_estatus"></div>
+          </div>
+
+          <!-- Exact Legal Text Box -->
+          <div class="border border-dashed border-slate-500 p-3.5 text-[10px] leading-[1.35] space-y-2 mb-4">
+            <p>
+              Me doy por enterado sobre las Aclaraciones de robos y daños al equipo:<br/>
+              No aplica el seguro contra robo y daño cuando:
+            </p>
+            <ul class="list-disc pl-5 space-y-0.5">
+              <li>El equipo se haya perdido o robado por un descuido.</li>
+              <li>Pérdida o daño por negligencia del usuario.</li>
+              <li>Robo sin violencia, esto es cuando no hay muestras o pruebas de que se hayan presentado daños durante el siniestro (daño a cerraduras, daños a vehículos, daños a instalaciones etc.).</li>
+            </ul>
+            <p>
+              En caso de no aplicar la aseguradora el rembolso del equipo, el usuario será responsable de la reposición total del equipo en el valor que tenga el equipo en ese momento. Así mismo me comprometo a presentar la denuncia ante las autoridades correspondientes y levantar el acta que ampare el siniestro, así como la ratificación que demande la autoridad para que la empresa reclame el seguro correspondiente.
+            </p>
+            <p>
+              Manifiesto mi expresa aceptación de las condiciones y obligaciones que se describen en la "Política de uso de la Tecnología de Información", la cual declaro haber leído y comprendido en todos los puntos, así como del conocimiento del software estándar de la empresa.
+            </p>
+            <p>
+              Me doy por enterado y acepto que todos los componentes, medios, accesorios y recursos electrónicos de cualquier tipo, como : hardware, software, documentación en forma impresa o electrónica, servicios de correo electrónico, Internet, y/o cualquier otro medio electrónico que utilice para cumplir con las funciones a mi cargo, son propiedad exclusiva de la empresa, IMBERA, S.A. DE C.V. y por el hecho de constituir una herramienta de trabajo, solo los deberé y podré usar para cumplir con las funciones que me fueron asignadas.
+            </p>
+            <p>
+              En este acto, reconozco y me hago sabedor que, el incumplimiento a los compromisos y obligaciones que asumo mediante la presente podrán derivar acciones por parte de la Empresa, las cuales van desde la amonestación con levantamiento de un acta administrativa, hasta la promoción de acciones drásticas.
+            </p>
+
+            <!-- Exact Software Estándar List from Word -->
+            <div class="pt-1">
+              <div class="font-bold">Software Estandar</div>
+              <ul class="list-disc pl-5 space-y-0.5 mt-0.5">
+                <li>MS Windows</li>
+                <li>MS Office</li>
+                <li>MS Internet Explorer</li>
+                <li>Adobe Acrobat Reader</li>
+                <li>Antivirus</li>
+                <li>SAP</li>
+                <li>Utilerías de fabricante</li>
+              </ul>
+            </div>
+
+            <!-- Exact Signature Block from Word -->
+            <div class="pt-10 pb-2 text-center">
+              <div class="text-[10.5px] font-medium tracking-wide mb-10">FIRMA DE ACEPTACION</div>
+              <div class="w-64 mx-auto border-t border-slate-900 pt-1 text-[10.5px] font-bold uppercase" id="p_usuario_firma"></div>
+            </div>
+          </div>
+
+          <!-- Exact Footer from Word -->
+          <div class="border-t-2 border-blue-700 pt-1.5 flex justify-between text-[9px] text-slate-600">
+            <span>Tecnología de Información Imbera</span>
+            <span>5GFOVSIS001 &nbsp; rev 4</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HISTORY -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Bitácora de Entregas</h2>
+            <p class="text-xs text-slate-500">Registros guardados localmente en este navegador.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-xl bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800 transition">
+              Exportar CSV
+            </button>
+            <button onclick="clearHistory()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition">
+              Limpiar bitácora
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="p-3">Folio</th>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Usuario</th>
+                <th class="p-3">Modelo</th>
+                <th class="p-3">No. Serie</th>
+                <th class="p-3">Progreso</th>
+                <th class="p-3">Garantía</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100">
+              <!-- JS renders rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CRITICAL STEPS MODAL -->
+  <div id="criticalModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">!</div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Faltan pasos críticos sin marcar</h3>
+          <p class="text-xs text-slate-500">Se recomienda completar estos pasos antes de imprimir la carta:</p>
+        </div>
+      </div>
+      <ul id="missingCriticalList" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1"></ul>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCriticalModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium">Cancelar</button>
+        <button onclick="forcePrint()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Imprimir de todos modos</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MANUALS = [
+      {
+        id: 1,
+        title: "Instalación y configuración de equipos Aeritek",
+        desc: "Configuración base del equipo en español o inglés.",
+        url: "https://app.storylane.io/share/jejalaplgk97",
+        urlEn: "https://app.storylane.io/share/im2a058pzati",
+        critical: false
+      },
+      {
+        id: 2,
+        title: "Configuración de cuentas de equipos",
+        desc: "Alta de cuenta corporativa, inicio de sesión y permisos.",
+        url: "https://app.storylane.io/share/czobte2gsqsh",
+        critical: false
+      },
+      {
+        id: 3,
+        title: "Manual de instalación de SAP",
+        desc: "Instalación y conexión del cliente SAP.",
+        url: "https://app.storylane.io/share/wqjhzkp1n3ls",
+        critical: false
+      },
+      {
+        id: 4,
+        title: "Manual de instalación de Office",
+        desc: "Despliegue y activación de la suite Microsoft 365 / Office.",
+        url: "https://app.storylane.io/share/qqmjjwoio5da",
+        critical: false
+      },
+      {
+        id: 5,
+        title: "Manual de instalación del antivirus Cortex",
+        desc: "Protección endpoint obligatoria antes de entregar el equipo.",
+        url: "https://app.storylane.io/share/so700y7y2g5j",
+        critical: true
+      },
+      {
+        id: 6,
+        title: "Manual de instalación de SCCM",
+        desc: "Integración con el centro de software y administración remota.",
+        url: "https://app.storylane.io/share/hqnqmpvm1zs3",
+        critical: false
+      },
+      {
+        id: 7,
+        title: "Manual de instalación de Fortinet",
+        desc: "Cliente VPN y certificados corporativos obligatorios.",
+        url: "https://app.storylane.io/share/letqwxvimdcs",
+        critical: true
+      },
+      {
+        id: 8,
+        title: "Manual de configuración de OneDrive",
+        desc: "Sincronización de carpetas y respaldo en la nube.",
+        url: "https://app.storylane.io/share/j8takk4n9uyx",
+        critical: false
+      },
+      {
+        id: 9,
+        title: "Manual de encriptación de equipos Aeritek",
+        desc: "Encriptación de disco y resguardo de clave de recuperación.",
+        url: "",
+        critical: true
+      }
+    ];
+
+    let state = {
+      activeId: 1,
+      aeritekLang: 'es',
+      completed: JSON.parse(localStorage.getItem('imbera_completed') || '[]'),
+      notes: JSON.parse(localStorage.getItem('imbera_notes') || '{}'),
+      history: JSON.parse(localStorage.getItem('imbera_history') || '[]'),
+      selfService: false
+    };
+
+    const SAMPLE = {
+      usuario: "SANCHEZ ZAVALA ALEJANDRO",
+      planta: "Imbera S.A. de C.V.",
+      depto: "PROJECT MANAGER",
+      fecha: "22 de diciembre de 2026",
+      anexo: "N/A",
+      marca: "HP",
+      modelo: "HP ELITE BOOK 840 G10",
+      serie: "2MQ43305XP",
+      etiqueta: "EMPECPLTP43305XP",
+      garantia: "Pendiente de validar en HP",
+      factura: "06 sep 2024",
+      estatus: "Arrendado",
+      tecnico: "Soporte TI Imbera"
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['welcome', 'manuals', 'comodato', 'history'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('border-blue-700', 'text-blue-700', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+        } else {
+          btn.classList.remove('border-blue-700', 'text-blue-700', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+        }
+      });
+      if (tab === 'history') renderHistory();
+    }
+
+    function toggleSelfService() {
+      state.selfService = !state.selfService;
+      document.getElementById('selfServiceLabel').textContent = state.selfService ? 'Modo Autoservicio' : 'Modo Técnico';
+      document.getElementById('tab-comodato').classList.toggle('hidden', state.selfService);
+      document.getElementById('tab-history').classList.toggle('hidden', state.selfService);
+      document.getElementById('welcomeComodatoCard').classList.toggle('hidden', state.selfService);
+      document.getElementById('welcomeHistoryCard').classList.toggle('hidden', state.selfService);
+      if (state.selfService) switchTab('manuals');
+      showToast(state.selfService ? 'Modo Autoservicio activado (solo guías)' : 'Modo Técnico activado');
+    }
+
+    function renderChecklist() {
+      const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+      const container = document.getElementById('checklistContainer');
+      const filtered = MANUALS.filter(m =>
+        m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)
+      );
+
+      container.innerHTML = filtered.map(m => {
+        const done = state.completed.includes(m.id);
+        const active = state.activeId === m.id;
+        return `
+          <button onclick="selectManual(${m.id})"
+            class="w-full text-left p-3 flex items-start gap-3 rounded-xl border transition ${active ? 'bg-blue-50 border-blue-200 shadow-sm' : 'border-transparent hover:border-slate-200 hover:bg-slate-50'}">
+            <span class="mt-0.5 w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-[11px] font-bold
+              ${done ? 'bg-emerald-600 text-white' : active ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}">
+              ${done ? '✓' : m.id}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-900 leading-snug flex items-center gap-1.5">
+                <span class="truncate">${m.title}</span>
+                ${m.critical ? '<span class="px-1.5 py-0.2 bg-amber-100 text-amber-700 rounded text-[9px] font-bold shrink-0">Crítico</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${m.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const count = state.completed.length;
+      const pct = Math.round((count / MANUALS.length) * 100);
+      document.getElementById('completedCountLabel').textContent = `${count} de ${MANUALS.length} pasos completados`;
+      document.getElementById('progressText').textContent = `${pct}%`;
+      document.getElementById('manualProgressText').textContent = `${pct}%`;
+      document.getElementById('manualProgressBar').style.width = `${pct}%`;
+      document.getElementById('welcomeProgressText').textContent = count;
+      document.getElementById('welcomeProgressPercent').textContent = pct;
+      document.getElementById('welcomeHistoryCount').textContent = state.history.length;
+      const circumference = 94.2;
+      document.getElementById('progressRing').style.strokeDashoffset = circumference - (circumference * pct / 100);
+    }
+
+    function selectManual(id) {
+      state.activeId = id;
+      const m = MANUALS.find(x => x.id === id);
+      document.getElementById('activeStepBadge').textContent = `Paso ${m.id} de ${MANUALS.length}`;
+      document.getElementById('activeCriticalBadge').classList.toggle('hidden', !m.critical);
+      document.getElementById('activeTitle').textContent = m.title;
+      document.getElementById('activeDesc').textContent = m.desc;
+
+      const isDone = state.completed.includes(m.id);
+      const markBtn = document.getElementById('markCompleteBtn');
+      markBtn.textContent = isDone ? '✓ Completado' : 'Marcar completado';
+      markBtn.className = isDone
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition';
+
+      document.getElementById('langToggleWrap').classList.toggle('hidden', m.id !== 1);
+      const currentUrl = (m.id === 1 && state.aeritekLang === 'en') ? m.urlEn : m.url;
+
+      const iframe = document.getElementById('storylaneFrame');
+      const placeholder = document.getElementById('step9Placeholder');
+      const extLink = document.getElementById('openExternalLink');
+
+      if (!currentUrl) {
+        iframe.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        extLink.classList.add('hidden');
+      } else {
+        iframe.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        iframe.src = currentUrl;
+        extLink.classList.remove('hidden');
+        extLink.href = currentUrl;
+      }
+
+      document.getElementById('stepNote').value = state.notes[m.id] || '';
+      renderChecklist();
+    }
+
+    function setAeritekLang(lang) {
+      state.aeritekLang = lang;
+      const esBtn = document.getElementById('btn-lang-es');
+      const enBtn = document.getElementById('btn-lang-en');
+      if (lang === 'es') {
+        esBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-white text-blue-700 shadow-sm';
+        enBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-full text-slate-500';
+      } else {
+        enBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-white text-blue-700 shadow-sm';
+        esBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-full text-slate-500';
+      }
+      selectManual(1);
+    }
+
+    function toggleCurrentComplete() {
+      const id = state.activeId;
+      if (state.completed.includes(id)) {
+        state.completed = state.completed.filter(x => x !== id);
+      } else {
+        state.completed.push(id);
+      }
+      localStorage.setItem('imbera_completed', JSON.stringify(state.completed));
+      selectManual(id);
+    }
+
+    function saveCurrentNote() {
+      state.notes[state.activeId] = document.getElementById('stepNote').value;
+      localStorage.setItem('imbera_notes', JSON.stringify(state.notes));
+    }
+
+    function resetChecklist() {
+      state.completed = [];
+      localStorage.setItem('imbera_completed', '[]');
+      selectManual(state.activeId);
+      showToast('Checklist reiniciado');
+    }
+
+    function prevStep() {
+      if (state.activeId > 1) selectManual(state.activeId - 1);
+    }
+    function nextStep() {
+      if (state.activeId < MANUALS.length) selectManual(state.activeId + 1);
+    }
+
+    function loadSampleData() {
+      Object.keys(SAMPLE).forEach(k => {
+        const el = document.getElementById(`f_${k}`);
+        if (el) el.value = SAMPLE[k];
+      });
+      updateLetter();
+      showToast('Datos de ejemplo cargados');
+    }
+
+    function updateLetter() {
+      const fields = ['usuario','planta','depto','fecha','anexo','marca','modelo','serie','etiqueta','garantia','factura','estatus','tecnico'];
+      fields.forEach(k => {
+        const val = document.getElementById(`f_${k}`).value || '—';
+        const target = document.getElementById(`p_${k}`);
+        if (target) target.textContent = val;
+      });
+      const u = document.getElementById('f_usuario').value || '—';
+      document.getElementById('p_usuario_inline').textContent = u;
+      document.getElementById('p_usuario_firma').textContent = u;
+    }
+
+    function copyAndOpenHP(region = 'mx') {
+      const serial = (document.getElementById('f_serie').value || '').trim().toUpperCase();
+      if (serial) {
+        document.getElementById('f_serie').value = serial;
+        updateLetter();
+        if (navigator.clipboard) navigator.clipboard.writeText(serial).catch(() => {});
+        showToast(`Serie ${serial} copiada — abriendo HP (${region.toUpperCase()})`);
+      } else {
+        showToast(`Abriendo portal de garantía HP (${region.toUpperCase()})`);
+      }
+      const url = region === 'us'
+        ? 'https://support.hp.com/us-en/check-warranty'
+        : 'https://support.hp.com/mx-es/check-warranty';
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function toggleHPOptions(force) {
+      const menu = document.getElementById('hpOptionsMenu');
+      if (!menu) return;
+      if (typeof force === 'boolean') {
+        menu.classList.toggle('hidden', !force);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('hpOptionsWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        toggleHPOptions(false);
+      }
+    });
+
+    function markWarrantyPending() {
+      const el = document.getElementById('f_garantia');
+      el.value = 'Pendiente (servicio HP no disponible)';
+      updateLetter();
+      showToast('Garantía marcada como pendiente');
+    }
+
+    function handlePrintPDF() {
+      const missing = MANUALS.filter(m => m.critical && !state.completed.includes(m.id));
+      if (missing.length > 0) {
+        document.getElementById('missingCriticalList').innerHTML = missing.map(m => `<li>• ${m.title}</li>`).join('');
+        document.getElementById('criticalModal').classList.remove('hidden');
+      } else {
+        window.print();
+      }
+    }
+    function closeCriticalModal() {
+      document.getElementById('criticalModal').classList.add('hidden');
+    }
+    function forcePrint() {
+      closeCriticalModal();
+      window.print();
+    }
+
+    function saveToHistory() {
+      const folio = `CC-2026-${String(state.history.length + 1).padStart(3, '0')}`;
+      document.getElementById('p_folio').textContent = folio;
+      const entry = {
+        folio,
+        fecha: document.getElementById('f_fecha').value || '',
+        usuario: document.getElementById('f_usuario').value || '',
+        modelo: document.getElementById('f_modelo').value || '',
+        serie: document.getElementById('f_serie').value || '',
+        progreso: `${state.completed.length}/${MANUALS.length}`,
+        garantia: document.getElementById('f_garantia').value || 'Pendiente'
+      };
+      state.history.unshift(entry);
+      localStorage.setItem('imbera_history', JSON.stringify(state.history));
+      document.getElementById('historyCount').textContent = state.history.length;
+      document.getElementById('welcomeHistoryCount').textContent = state.history.length;
+      showToast(`Guardado con folio ${folio}`);
+    }
+
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = state.history.length;
+      document.getElementById('welcomeHistoryCount').textContent = state.history.length;
+      const tbody = document.getElementById('historyTableBody');
+      if (state.history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">Aún no hay entregas guardadas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.history.map(h => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-semibold text-blue-700">${h.folio}</td>
+          <td class="p-3">${h.fecha}</td>
+          <td class="p-3 font-medium text-slate-900">${h.usuario}</td>
+          <td class="p-3">${h.modelo}</td>
+          <td class="p-3 font-mono">${h.serie}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${h.progreso}</span></td>
+          <td class="p-3">${h.garantia}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (state.history.length === 0) {
+        showToast('No hay registros para exportar');
+        return;
+      }
+      const headers = ['Folio','Fecha','Usuario','Modelo','No_Serie','Progreso','Garantia'];
+      const rows = state.history.map(h => [h.folio, h.fecha, h.usuario, h.modelo, h.serie, h.progreso, h.garantia]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bitacora_entregas_ti.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearHistory() {
+      state.history = [];
+      localStorage.setItem('imbera_history', '[]');
+      renderHistory();
+      document.getElementById('welcomeHistoryCount').textContent = '0';
+      showToast('Bitácora limpiada');
+    }
+
+    // Init
+    loadSampleData();
+    selectManual(1);
+    document.getElementById('historyCount').textContent = state.history.length;
+    switchTab('welcome');
+  </script>
+</body>
+</html>
