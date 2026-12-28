@@ -437,14 +437,25 @@
                   </div>
                 </div>
               </div>
-              <input id="f_serie" oninput="updateLetter()" type="text" placeholder="Ej. 5CG14385W7" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500/30 outline-none" />
+              <input id="f_serie" oninput="updateSerialLabel()" type="text" placeholder="Ej. 5CG14385W7" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500/30 outline-none" />
               <div class="grid grid-cols-2 gap-2">
-                <input id="f_etiqueta" oninput="updateLetter()" type="text" placeholder="Etiqueta (ej. EMPECPLTP43305XP)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                <input id="f_etiqueta" type="text" placeholder="Etiqueta automática" aria-label="Etiqueta automática" title="Se genera con EMPECPLTP y los últimos 7 caracteres de la serie" readonly class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]" />
                 <input id="f_garantia" oninput="updateLetter()" type="text" placeholder="Garantía (ej. Activa / Pendiente)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px]" />
               </div>
-              <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 pt-0.5">
                 <span>Si HP MX marca "Servicio no disponible", usa <strong>US-EN</strong> o <strong>Marcar pendiente</strong>.</span>
-                <a href="https://partsurfer.hp.com/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">PartSurfer ↗</a>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="toggleWarrantyPaste()" class="text-blue-700 hover:underline font-semibold">Pegar resultado HP</button>
+                  <a href="https://partsurfer.hp.com/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">PartSurfer ↗</a>
+                </div>
+              </div>
+              <div id="warrantyPastePanel" class="hidden space-y-2 rounded-lg border border-blue-100 bg-white p-3">
+                <label for="warrantyPasteText" class="block text-[11px] font-semibold text-slate-700">Pega el estado y la vigencia que muestra HP</label>
+                <textarea id="warrantyPasteText" rows="3" placeholder="Ej. Estado: Activa. Vigencia hasta: 15/08/2027" class="w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="toggleWarrantyPaste(false)" class="rounded-lg px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                  <button type="button" onclick="applyWarrantyResult()" class="rounded-lg bg-blue-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-800">Aplicar a la carta</button>
+                </div>
               </div>
             </div>
 
@@ -522,6 +533,9 @@
             <div class="col-span-4 font-bold">No. Serie:</div>
             <div class="col-span-4 font-mono font-semibold" id="p_serie"></div>
             <div class="col-span-4 font-mono font-semibold text-right" id="p_etiqueta"></div>
+
+            <div class="col-span-4 font-bold">Garantía HP:</div>
+            <div class="col-span-8" id="p_garantia"></div>
 
             <div class="col-span-4 font-bold">F. Factura:</div>
             <div class="col-span-8 font-bold" id="p_factura"></div>
@@ -901,8 +915,15 @@
         const el = document.getElementById(`f_${k}`);
         if (el) el.value = SAMPLE[k];
       });
-      updateLetter();
+      updateSerialLabel();
       showToast('Datos de ejemplo cargados');
+    }
+
+    function updateSerialLabel() {
+      const serial = document.getElementById('f_serie').value.trim().toUpperCase();
+      const suffix = serial.slice(-7);
+      document.getElementById('f_etiqueta').value = suffix ? `EMPECPLTP${suffix}` : '';
+      updateLetter();
     }
 
     function updateLetter() {
@@ -921,7 +942,7 @@
       const serial = (document.getElementById('f_serie').value || '').trim().toUpperCase();
       if (serial) {
         document.getElementById('f_serie').value = serial;
-        updateLetter();
+        updateSerialLabel();
         if (navigator.clipboard) navigator.clipboard.writeText(serial).catch(() => {});
         showToast(`Serie ${serial} copiada — abriendo HP (${region.toUpperCase()})`);
       } else {
@@ -955,6 +976,26 @@
       el.value = 'Pendiente (servicio HP no disponible)';
       updateLetter();
       showToast('Garantía marcada como pendiente');
+    }
+
+    function toggleWarrantyPaste(force) {
+      const panel = document.getElementById('warrantyPastePanel');
+      const show = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      if (show) document.getElementById('warrantyPasteText').focus();
+    }
+
+    function applyWarrantyResult() {
+      const result = document.getElementById('warrantyPasteText').value.trim().replace(/\s+/g, ' ');
+      if (!result) {
+        showToast('Pega el estado y la vigencia de HP');
+        return;
+      }
+      document.getElementById('f_garantia').value = result;
+      document.getElementById('warrantyPasteText').value = '';
+      updateLetter();
+      toggleWarrantyPaste(false);
+      showToast('Garantía agregada a la carta');
     }
 
     function handlePrintPDF() {
